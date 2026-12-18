@@ -2,17 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-  >
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Foto Kehadiran - SMP YUPPENTEK 1 LEGOK</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -22,32 +16,14 @@
       color: #0f172a;
     }
 
-    .container {
-      width: 100%;
-      max-width: 700px;
-      margin: 0 auto;
-      padding: 20px;
-    }
+    .container { width: 100%; max-width: 700px; margin: 0 auto; padding: 20px; }
 
-    .header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
-    .header h1 {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-    }
-
-    .header p {
-      margin: 0;
-      color: #64748b;
-      font-size: 14px;
-    }
+    .header { text-align: center; margin-bottom: 18px; }
+    .header h1 { margin: 0 0 6px; font-size: 24px; font-weight: 800; }
+    .header p { margin: 0; color: #64748b; font-size: 14px; }
 
     .camera-card {
-      background: #ffffff;
+      background: #fff;
       border-radius: 22px;
       padding: 16px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
@@ -62,25 +38,12 @@
       position: relative;
     }
 
-    #video,
-    #preview {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: cover;
-    }
-
-    #preview {
-      display: none;
-    }
-
-    #canvas {
-      display: none;
-    }
+    #video, #preview { width: 100%; height: 100%; display: block; object-fit: cover; }
+    #preview, #canvas { display: none; }
 
     .status {
-      margin-top: 14px;
-      padding: 12px 14px;
+      margin-top: 12px;
+      padding: 11px 14px;
       border-radius: 12px;
       background: #f8fafc;
       color: #475569;
@@ -88,14 +51,23 @@
       text-align: center;
     }
 
-    .actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
+    .status.ok { background: #ecfdf3; color: #166534; }
+    .status.error { color: #dc2626; background: #fef2f2; }
+    .status.warn { background: #fff7ed; color: #c2410c; }
+
+    .konteks {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #475569;
+      text-align: center;
+      line-height: 1.5;
     }
+
+    .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 
     button {
       flex: 1;
+      min-width: 130px;
       border: 0;
       border-radius: 12px;
       padding: 14px 16px;
@@ -104,531 +76,561 @@
       cursor: pointer;
     }
 
-    #btnFoto {
-      background: #16a34a;
-      color: #ffffff;
-    }
+    #btnSwitch { background: #e2e8f0; color: #0f172a; }
+    #btnFoto { background: #16a34a; color: #fff; }
+    #btnUlang { display: none; background: #e2e8f0; color: #0f172a; }
+    #btnGunakan { display: none; background: #2563eb; color: #fff; }
+    #btnLokasi { display: none; background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
 
-    #btnUlang {
-      display: none;
-      background: #e2e8f0;
-      color: #0f172a;
-    }
+    button:disabled { opacity: .55; cursor: not-allowed; }
 
-    #btnGunakan {
-      display: none;
-      background: #2563eb;
-      color: #ffffff;
-    }
-
-    .info {
-      margin-top: 14px;
-      font-size: 12px;
-      color: #64748b;
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    .error {
-      color: #dc2626;
-      background: #fef2f2;
-    }
+    .info { margin-top: 14px; font-size: 12px; color: #64748b; text-align: center; line-height: 1.5; }
 
     @media (max-width: 480px) {
-      .container {
-        padding: 14px;
-      }
-
-      .camera-card {
-        padding: 12px;
-        border-radius: 18px;
-      }
-
-      .header h1 {
-        font-size: 21px;
-      }
-
-      .actions {
-        flex-direction: column;
-      }
+      .container { padding: 14px; }
+      .camera-card { padding: 12px; border-radius: 18px; }
+      .header h1 { font-size: 21px; }
+      .actions { flex-direction: column; }
     }
   </style>
 </head>
 
 <body>
 
-  <main class="container">
+<main class="container">
 
-    <div class="header">
-      <h1>📷 Foto Kehadiran</h1>
-      <p>SMP YUPPENTEK 1 LEGOK</p>
+  <div class="header">
+    <h1>📷 Foto Kehadiran</h1>
+    <p>SMP YUPPENTEK 1 LEGOK</p>
+  </div>
+
+  <div class="camera-card">
+
+    <div class="camera-wrapper">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="canvas"></canvas>
+      <img id="preview" alt="Preview foto kehadiran">
     </div>
 
-    <div class="camera-card">
+    <div id="konteks" class="konteks" style="display:none;"></div>
 
-      <div class="camera-wrapper">
-        <video
-          id="video"
-          autoplay
-          muted
-          playsinline
-        ></video>
+    <div id="status" class="status">Menyiapkan kamera...</div>
 
-        <canvas id="canvas"></canvas>
+    <div id="lokasi" class="status">📍 Mencari lokasi...</div>
 
-        <img
-          id="preview"
-          alt="Preview foto kehadiran"
-        >
-      </div>
-
-      <div id="status" class="status">
-        Menyiapkan kamera...
-      </div>
-
-      <div class="actions">
-      
-        <button
-          id="btnSwitch"
-          type="button"
-          onclick="gantiKamera()"
-        >
-          🔄 Ganti Kamera
-        </button>
-      
-        <button
-          id="btnFoto"
-          type="button"
-          onclick="ambilFoto()"
-        >
-          📸 Ambil Foto
-        </button>
-      
-        <button
-          id="btnUlang"
-          type="button"
-          onclick="ambilUlang()"
-        >
-          ↻ Ambil Ulang
-        </button>
-      
-        <button
-          id="btnGunakan"
-          type="button"
-          onclick="gunakanFoto()"
-        >
-          ✓ Gunakan Foto
-        </button>
-      
-      </div>
-
-      <div class="info">
-        Pastikan seluruh kelas terlihat jelas di dalam kamera sebelum mengambil foto.
-      </div>
-
+    <div class="actions">
+      <button id="btnSwitch" type="button" onclick="gantiKamera()">🔄 Ganti Kamera</button>
+      <button id="btnFoto" type="button" onclick="ambilFoto()">📸 Ambil Foto</button>
+      <button id="btnUlang" type="button" onclick="ambilUlang()">↻ Ambil Ulang</button>
+      <button id="btnGunakan" type="button" onclick="gunakanFoto()">✓ Gunakan Foto</button>
+      <button id="btnLokasi" type="button" onclick="mulaiLokasi()">📍 Coba Lokasi Lagi</button>
     </div>
 
-  </main>
+    <div class="info">
+      Pastikan seluruh kelas terlihat jelas di dalam kamera sebelum mengambil foto.
+      Foto otomatis diberi cap waktu dan lokasi.
+    </div>
+
+  </div>
+
+</main>
 
 
-  <script>
+<script>
+
+  const params = new URLSearchParams(window.location.search);
+
+  const MODE = params.get('mode') || 'pembiasaan';
+  const NAMA = (params.get('nama') || '').slice(0, 80);
+  const KELAS = (params.get('kelas') || '').slice(0, 20);
+
+  const LABEL_MODE = {
+    kbm: 'ABSEN MASUK KBM',
+    kbm_keluar: 'ABSEN KELUAR KBM'
+  };
+
+  const MODE_BUTUH_LOKASI = (MODE === 'kbm' || MODE === 'kbm_keluar');
 
   let stream = null;
   let fotoBase64 = null;
-  
-  // Kamera awal: belakang
   let kameraMenghadap = 'environment';
 
-
-    // ==========================================
-    // MULAI KAMERA
-    // ==========================================
-
-    async function mulaiKamera() {
-
-      const video = document.getElementById('video');
-      const status = document.getElementById('status');
-
-      try {
-
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-
-          throw new Error(
-            'Browser tidak mendukung akses kamera.'
-          );
-
-        }
-
-        status.className = 'status';
-        status.innerText = 'Meminta izin kamera...';
+  // Lokasi terbaru dari GPS, dan lokasi yang "dibekukan" saat foto diambil
+  let lokasiTerbaru = null;
+  let lokasiFoto = null;
+  let watchId = null;
 
 
-        stream = await navigator.mediaDevices.getUserMedia({
+  // ==========================================
+  // ASAL HALAMAN PEMBUKA
+  // Foto hanya dikirim ke halaman Apps Script yang membuka kamera ini,
+  // bukan ke sembarang halaman ('*').
+  // ==========================================
 
-        video: {
-        
-          facingMode: {
-            ideal: kameraMenghadap
-          },
-        
-          width: {
-            ideal: 1280
-          },
-        
-          height: {
-            ideal: 720
-          }
-        
-        },
+  function asalPembuka() {
 
-          audio: false
+    try {
 
-        });
+      const u = new URL(params.get('returnUrl') || '');
 
+      const h = u.hostname;
 
-        video.srcObject = stream;
-
-
-        // Pastikan video benar-benar mulai berjalan
-        await video.play();
-
-
-        status.innerText =
-          'Kamera siap. Arahkan kamera ke kelas lalu tekan "Ambil Foto".';
-
-
-        console.log('Kamera berhasil dibuka.');
-
-        console.log(
-          'Resolusi:',
-          video.videoWidth,
-          'x',
-          video.videoHeight
+      const sah =
+        u.protocol === 'https:' &&
+        (
+          h === 'script.google.com' ||
+          h === 'script.googleusercontent.com' ||
+          h.slice(-'.googleusercontent.com'.length) === '.googleusercontent.com'
         );
 
-      } catch (error) {
+      return sah ? u.origin : null;
 
-        console.error('Kamera gagal:', error);
+    } catch (e) {
 
-        status.className = 'status error';
+      return null;
 
-        if (error.name === 'NotAllowedError') {
+    }
 
-          status.innerText =
-            'Akses kamera ditolak. Silakan izinkan kamera untuk situs ini.';
+  }
 
-        } else if (error.name === 'NotFoundError') {
 
-          status.innerText =
-            'Kamera tidak ditemukan pada perangkat ini.';
+  // ==========================================
+  // TAMPILKAN KONTEKS (nama guru / kelas / jenis absen)
+  // ==========================================
 
-        } else if (error.name === 'NotReadableError') {
+  (function tampilkanKonteks() {
 
-          status.innerText =
-            'Kamera sedang digunakan aplikasi lain.';
+    const el = document.getElementById('konteks');
 
-        } else {
+    const bagian = [];
 
-          status.innerText =
-            'Kamera tidak dapat dibuka: ' + error.message;
+    if (LABEL_MODE[MODE]) bagian.push('<strong>' + LABEL_MODE[MODE] + '</strong>');
+    if (NAMA) bagian.push(escapeHtml(NAMA));
+    if (KELAS) bagian.push('Kelas ' + escapeHtml(KELAS));
 
-        }
+    if (bagian.length) {
+      el.innerHTML = bagian.join(' • ');
+      el.style.display = 'block';
+    }
 
+  })();
+
+
+  function escapeHtml(v) {
+
+    return String(v).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+
+  }
+
+
+  // ==========================================
+  // LOKASI (GPS)
+  // ==========================================
+
+  function setLokasiStatus(teks, kelas) {
+
+    const el = document.getElementById('lokasi');
+
+    el.className = 'status' + (kelas ? ' ' + kelas : '');
+    el.textContent = teks;
+
+  }
+
+
+  function mulaiLokasi() {
+
+    const btn = document.getElementById('btnLokasi');
+
+    btn.style.display = 'none';
+
+    if (!navigator.geolocation) {
+
+      setLokasiStatus('📍 Browser tidak mendukung lokasi.', 'warn');
+      btn.style.display = 'block';
+
+      return;
+
+    }
+
+    setLokasiStatus('📍 Mencari lokasi...', '');
+
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+
+    watchId = navigator.geolocation.watchPosition(
+
+      function(pos) {
+
+        lokasiTerbaru = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          akurasi: Math.round(pos.coords.accuracy || 0)
+        };
+
+        setLokasiStatus(
+          '📍 Lokasi terdeteksi (akurasi ±' + lokasiTerbaru.akurasi + ' m)',
+          lokasiTerbaru.akurasi > 100 ? 'warn' : 'ok'
+        );
+
+      },
+
+      function(err) {
+
+        lokasiTerbaru = null;
+
+        const pesan =
+          err.code === 1
+            ? '📍 Izin lokasi ditolak. Aktifkan lokasi untuk situs ini.'
+            : '📍 Lokasi belum terbaca. Pastikan GPS aktif.';
+
+        setLokasiStatus(pesan, MODE_BUTUH_LOKASI ? 'error' : 'warn');
+
+        btn.style.display = 'block';
+
+      },
+
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 5000 }
+
+    );
+
+  }
+
+
+  // ==========================================
+  // MULAI KAMERA
+  // ==========================================
+
+  async function mulaiKamera() {
+
+    const video = document.getElementById('video');
+    const status = document.getElementById('status');
+
+    try {
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('Browser tidak mendukung akses kamera.');
+      }
+
+      status.className = 'status';
+      status.innerText = 'Meminta izin kamera...';
+
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: kameraMenghadap },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        audio: false
+      });
+
+      video.srcObject = stream;
+
+      await video.play();
+
+      status.innerText = 'Kamera siap. Arahkan kamera ke kelas lalu tekan "Ambil Foto".';
+
+    } catch (error) {
+
+      console.error('Kamera gagal:', error);
+
+      status.className = 'status error';
+
+      if (error.name === 'NotAllowedError') {
+        status.innerText = 'Akses kamera ditolak. Silakan izinkan kamera untuk situs ini.';
+      } else if (error.name === 'NotFoundError') {
+        status.innerText = 'Kamera tidak ditemukan pada perangkat ini.';
+      } else if (error.name === 'NotReadableError') {
+        status.innerText = 'Kamera sedang digunakan aplikasi lain.';
+      } else {
+        status.innerText = 'Kamera tidak dapat dibuka: ' + error.message;
       }
 
     }
 
-    // ==========================================
-// GANTI KAMERA DEPAN / BELAKANG
-// ==========================================
-
-async function gantiKamera() {
-
-  const status =
-    document.getElementById('status');
-
-  try {
-
-    status.className = 'status';
-
-    status.innerText =
-      'Mengganti kamera...';
-
-    // Matikan kamera yang sedang aktif
-    hentikanKamera();
-
-    // Tukar kamera
-    kameraMenghadap =
-      kameraMenghadap === 'environment'
-        ? 'user'
-        : 'environment';
-
-    // Buka kamera baru
-    await mulaiKamera();
-
-  } catch (error) {
-
-    console.error(
-      'Gagal mengganti kamera:',
-      error
-    );
-
-    status.className =
-      'status error';
-
-    status.innerText =
-      'Gagal mengganti kamera. Silakan coba lagi.';
-
   }
 
-}
 
+  async function gantiKamera() {
 
-    // ==========================================
-    // AMBIL FOTO
-    // ==========================================
+    const status = document.getElementById('status');
 
-    function ambilFoto() {
-
-      const video = document.getElementById('video');
-      const canvas = document.getElementById('canvas');
-      const preview = document.getElementById('preview');
-      const status = document.getElementById('status');
-
-      if (!video.videoWidth || !video.videoHeight) {
-
-        status.className = 'status error';
-
-        status.innerText =
-          'Kamera belum siap. Tunggu beberapa detik lalu coba lagi.';
-
-        return;
-
-      }
-
-
-      const width = video.videoWidth;
-      const height = video.videoHeight;
-
-
-      canvas.width = width;
-      canvas.height = height;
-
-
-      const ctx = canvas.getContext('2d');
-
-      ctx.drawImage(
-        video,
-        0,
-        0,
-        width,
-        height
-      );
-
-
-      fotoBase64 = canvas.toDataURL(
-        'image/jpeg',
-        0.85
-      );
-
-
-      preview.src = fotoBase64;
-
-
-      video.style.display = 'none';
-      preview.style.display = 'block';
-
-
-      document.getElementById('btnFoto').style.display = 'none';
-      document.getElementById('btnUlang').style.display = 'block';
-      document.getElementById('btnGunakan').style.display = 'block';
-
+    try {
 
       status.className = 'status';
-
-      status.innerText =
-        'Foto berhasil diambil. Periksa hasil foto sebelum digunakan.';
-
+      status.innerText = 'Mengganti kamera...';
 
       hentikanKamera();
 
-    }
-
-
-    // ==========================================
-    // AMBIL ULANG
-    // ==========================================
-
-    async function ambilUlang() {
-
-      fotoBase64 = null;
-
-      const video = document.getElementById('video');
-      const preview = document.getElementById('preview');
-      const status = document.getElementById('status');
-
-
-      preview.style.display = 'none';
-      video.style.display = 'block';
-
-
-      document.getElementById('btnFoto').style.display = 'block';
-      document.getElementById('btnUlang').style.display = 'none';
-      document.getElementById('btnGunakan').style.display = 'none';
-
-
-      status.className = 'status';
-      status.innerText = 'Menyiapkan kamera...';
-
+      kameraMenghadap = kameraMenghadap === 'environment' ? 'user' : 'environment';
 
       await mulaiKamera();
 
+    } catch (error) {
+
+      status.className = 'status error';
+      status.innerText = 'Gagal mengganti kamera. Silakan coba lagi.';
+
     }
-
-
-    // ==========================================
-    // GUNAKAN FOTO
-    // ==========================================
-
-    function gunakanFoto() {
-
-  if (!fotoBase64) {
-
-    alert(
-      'Belum ada foto yang diambil.'
-    );
-
-    return;
 
   }
 
 
   // ==========================================
-  // BACA MODE DARI URL
+  // WATERMARK
   // ==========================================
 
-  const params =
-    new URLSearchParams(
-      window.location.search
+  function teksWaktu() {
+
+    return new Date().toLocaleString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).replace(/\./g, ':') + ' WIB';
+
+  }
+
+
+  function gambarWatermark(ctx, w, h) {
+
+    const skala = Math.max(w / 1280, 0.6);
+    const f = Math.round(26 * skala);
+    const pad = Math.round(18 * skala);
+    const jarak = Math.round(8 * skala);
+
+    const baris = [];
+
+    baris.push('SMP YUPPENTEK 1 LEGOK' + (LABEL_MODE[MODE] ? '  •  ' + LABEL_MODE[MODE] : ''));
+
+    if (NAMA || KELAS) {
+      baris.push((NAMA || '') + (KELAS ? '  •  Kelas ' + KELAS : ''));
+    }
+
+    baris.push(teksWaktu());
+
+    baris.push(
+      lokasiFoto
+        ? 'Lokasi: ' + lokasiFoto.lat.toFixed(6) + ', ' + lokasiFoto.lng.toFixed(6) +
+          '  (±' + lokasiFoto.akurasi + ' m)'
+        : 'Lokasi: tidak tersedia'
     );
 
+    const tinggi = baris.length * (f + jarak) + pad * 2 - jarak;
 
-  const mode =
-    params.get('mode') || 'pembiasaan';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+    ctx.fillRect(0, h - tinggi, w, tinggi);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'top';
+
+    baris.forEach(function(teks, i) {
+
+      let ukuran = f;
+
+      ctx.font = (i === 0 ? '700 ' : '500 ') + ukuran + 'px Arial';
+
+      while (ctx.measureText(teks).width > w - pad * 2 && ukuran > 10) {
+        ukuran -= 1;
+        ctx.font = (i === 0 ? '700 ' : '500 ') + ukuran + 'px Arial';
+      }
+
+      ctx.fillText(teks, pad, h - tinggi + pad + i * (f + jarak));
+
+    });
+
+  }
 
 
   // ==========================================
-  // TENTUKAN JENIS PESAN
+  // AMBIL FOTO
   // ==========================================
 
-const messageType =
-  mode === 'kbm'
-    ? 'KBM_FOTO'
-    : mode === 'kbm_keluar'
-      ? 'KBM_KELUAR_FOTO'
-      : 'PEMBIASAAN_FOTO';
+  function ambilFoto() {
+
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const preview = document.getElementById('preview');
+    const status = document.getElementById('status');
+
+    if (!video.videoWidth || !video.videoHeight) {
+
+      status.className = 'status error';
+      status.innerText = 'Kamera belum siap. Tunggu beberapa detik lalu coba lagi.';
+
+      return;
+
+    }
+
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    // Lokasi dibekukan saat foto diambil supaya sama dengan yang tertulis di foto
+    lokasiFoto = lokasiTerbaru ? Object.assign({}, lokasiTerbaru) : null;
+
+    const ctx = canvas.getContext('2d');
+
+    ctx.drawImage(video, 0, 0, width, height);
+
+    gambarWatermark(ctx, width, height);
+
+    fotoBase64 = canvas.toDataURL('image/jpeg', 0.82);
+
+    preview.src = fotoBase64;
+
+    video.style.display = 'none';
+    preview.style.display = 'block';
+
+    document.getElementById('btnFoto').style.display = 'none';
+    document.getElementById('btnSwitch').style.display = 'none';
+    document.getElementById('btnUlang').style.display = 'block';
+    document.getElementById('btnGunakan').style.display = 'block';
+
+    status.className = 'status';
+    status.innerText = 'Foto berhasil diambil. Periksa hasil foto sebelum digunakan.';
+
+    hentikanKamera();
+
+  }
+
+
+  async function ambilUlang() {
+
+    fotoBase64 = null;
+    lokasiFoto = null;
+
+    const video = document.getElementById('video');
+    const preview = document.getElementById('preview');
+    const status = document.getElementById('status');
+
+    preview.style.display = 'none';
+    video.style.display = 'block';
+
+    document.getElementById('btnFoto').style.display = 'block';
+    document.getElementById('btnSwitch').style.display = 'block';
+    document.getElementById('btnUlang').style.display = 'none';
+    document.getElementById('btnGunakan').style.display = 'none';
+
+    status.className = 'status';
+    status.innerText = 'Menyiapkan kamera...';
+
+    await mulaiKamera();
+
+  }
 
 
   // ==========================================
-  // KIRIM FOTO KE HALAMAN PEMBUKA
+  // GUNAKAN FOTO
   // ==========================================
 
-  if (
-    window.opener &&
-    !window.opener.closed
-  ) {
+  function gunakanFoto() {
+
+    const status = document.getElementById('status');
+
+    if (!fotoBase64) {
+      alert('Belum ada foto yang diambil.');
+      return;
+    }
+
+    if (MODE_BUTUH_LOKASI && !lokasiFoto) {
+
+      const lanjut = confirm(
+        'Lokasi belum terdeteksi. Absen bisa ditolak kalau sistem mewajibkan lokasi.\n\n' +
+        'Kirim foto tanpa lokasi?'
+      );
+
+      if (!lanjut) return;
+
+    }
+
+    const messageType =
+      MODE === 'kbm'
+        ? 'KBM_FOTO'
+        : MODE === 'kbm_keluar'
+          ? 'KBM_KELUAR_FOTO'
+          : 'PEMBIASAAN_FOTO';
+
+    if (!window.opener || window.opener.closed) {
+
+      alert('Halaman utama tidak ditemukan. Silakan buka kamera dari aplikasi E-Attendance.');
+
+      return;
+
+    }
+
+    const tujuan = asalPembuka();
+
+    if (!tujuan) {
+
+      status.className = 'status error';
+      status.innerText =
+        'Tautan kamera tidak valid. Tutup halaman ini lalu buka kamera lagi dari aplikasi E-Attendance.';
+
+      return;
+
+    }
 
     window.opener.postMessage(
       {
         type: messageType,
-        foto: fotoBase64
+        foto: fotoBase64,
+        lokasi: lokasiFoto,
+        waktuKlien: Date.now()
       },
-      '*'
+      tujuan
     );
 
+    status.className = 'status ok';
+    status.innerText = '✓ Foto berhasil dikirim.';
 
-    console.log(
-      'Foto dikirim ke opener:',
-      messageType
-    );
-
-
-    const status =
-      document.getElementById(
-        'status'
-      );
-
-
-    status.innerText =
-      '✓ Foto berhasil dikirim.';
-
-
-    // Beri sedikit waktu agar
-    // postMessage diterima oleh opener
-    setTimeout(function() {
-
-      window.close();
-
-    }, 500);
-
-
-    return;
+    setTimeout(function() { window.close(); }, 500);
 
   }
 
 
   // ==========================================
-  // JIKA TIDAK ADA OPENER
+  // MATIKAN KAMERA & GPS
   // ==========================================
 
-  alert(
-    'Halaman utama tidak ditemukan. Silakan buka kamera dari aplikasi E-Attendance.'
-  );
+  function hentikanKamera() {
 
-}
+    if (!stream) return;
 
+    stream.getTracks().forEach(function(track) { track.stop(); });
 
-    // ==========================================
-    // MATIKAN KAMERA
-    // ==========================================
+    stream = null;
 
-    function hentikanKamera() {
-
-      if (!stream) {
-        return;
-      }
+  }
 
 
-      stream.getTracks().forEach(
-        track => track.stop()
-      );
+  window.addEventListener('load', function() {
+
+    mulaiKamera();
+
+    mulaiLokasi();
+
+  });
 
 
-      stream = null;
+  window.addEventListener('beforeunload', function() {
 
+    hentikanKamera();
+
+    if (watchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchId);
     }
 
+  });
 
-    // ==========================================
-    // SAAT HALAMAN DIBUKA
-    // ==========================================
-
-    window.addEventListener(
-      'load',
-      mulaiKamera
-    );
-
-
-    // ==========================================
-    // SAAT MENINGGALKAN HALAMAN
-    // ==========================================
-
-    window.addEventListener(
-      'beforeunload',
-      hentikanKamera
-    );
-
-  </script>
+</script>
 
 </body>
 </html>
